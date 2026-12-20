@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Week 1: My Capital Identity Map</title>
+<style>
+:root{--bg:#F3F6F6;--card:#fff;--ink:#14232B;--mute:#4F636D;--line:#CBD7DA;--teal:#1D6B75;--teal-ink:#fff;--gold:#F2B033;--gold-ink:#14232B;--soft:#E1EEF0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A20;--card:#17262E;--ink:#EAF2F4;--mute:#A3B6BE;--line:#2E434D;--teal:#5CC2CF;--teal-ink:#0F1A20;--gold:#F2B033;--soft:#1F3640}}
+:root[data-theme="dark"]{--bg:#0F1A20;--card:#17262E;--ink:#EAF2F4;--mute:#A3B6BE;--line:#2E434D;--teal:#5CC2CF;--teal-ink:#0F1A20;--gold:#F2B033;--soft:#1F3640}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 18px 110px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:.2em 0 .4em}
+h1{font-size:2rem}h2{font-size:1.5rem}h3{font-size:1.05rem;margin:1.4em 0 .4em}
+p{margin:.4em 0 .8em;max-width:62ch}.mute{color:var(--mute);font-size:.95rem}
+.bar{display:flex;gap:6px;margin-bottom:6px}.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.note{background:var(--soft);border-left:5px solid var(--gold);border-radius:6px;padding:12px 14px;margin:14px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip,.btn,.tri button{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;min-height:44px}
+.chip[aria-pressed="true"],.tri button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.chip.belief{border-radius:12px;text-align:left}
+.btn{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1}
+.tri{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tri button{border-radius:10px;padding:6px 12px;min-height:40px;font-size:.92rem}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px))}
+.foot div{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;gap:10px}
+svg{width:100%;max-width:420px;display:block;margin:0 auto}
+.node{cursor:pointer}.node circle{fill:var(--card);stroke:var(--line);stroke-width:3}
+.node.has circle{fill:var(--gold);stroke:var(--gold)}.node.sel circle{stroke:var(--teal);stroke-width:5}
+.node text{fill:var(--ink);font:600 12px system-ui,sans-serif;text-anchor:middle;pointer-events:none}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:3px 11px;margin:3px 4px 3px 0;font-size:.93rem}
+.fac{background:var(--card);border:2px dashed var(--teal);border-radius:14px;padding:6px 16px 12px;margin:22px 0}.fac h3{margin-top:.8em}.fac ul{margin:.3em 0 .6em;padding-left:1.2em}.fac li{margin:.25em 0}.top{display:flex;justify-content:flex-end;margin-bottom:8px}.top .btn{min-height:38px;padding:5px 13px;font-size:.9rem}
+.top{display:none!important}
+.sr{position:absolute;left:-9999px}
+@media print{.foot,.bar,.noprint{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<div class="top noprint"><button class="btn alt" id="fac" aria-pressed="false">Facilitator view</button></div>
+<div class="bar noprint" id="bar" aria-hidden="true"></div>
+<div class="mute noprint" id="lbl"></div>
+<div id="app"></div>
+</main>
+<div class="foot noprint"><div><button class="btn alt" id="back">Back</button><button class="btn" id="next">Next</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const B=[
+["m1","About money","Money disappears, so spend it while you have it.","I can learn to make money last, one small step at a time."],
+["m2","About money","People like me don’t get to have much.","What I was given doesn’t limit what I can build."],
+["m3","About money","I can’t count on anyone when it comes to money.","I can build a few trusted people and a plan I control."],
+["m4","About money","Asking for help means I owe something.","Asking for help is a skill, and I choose who I ask."],
+["s1","About success","Success is for people with family behind them.","I’m building my own support team, and that counts."],
+["s2","About success","If I try and fail, it proves what people think of me.","A setback is information, not a verdict."],
+["s3","About success","I have to do it all alone.","I can lead my own life and still let people help."],
+["s4","About success","Good things never last.","I can take care of good things and make more of them."],
+["w1","About self-worth","I’m too much, or I’m not enough.","I’m allowed to be exactly who I am while I keep growing."],
+["w2","About self-worth","I’m only valued for what I do for others.","I have value before I do anything for anyone."],
+["w3","About self-worth","What happened to me shows what I’m worth.","What happened to me was never a measure of my worth."],
+["w4","About self-worth","I don’t deserve to take up space.","I belong here, and my goals deserve room."]];
+const SORT=["I was moved between homes.","I adapt quickly.","Some adults let me down.","I notice when someone is hurting.","Decisions were made for me.","I keep going when things are hard.","I don’t trust easily.","I know how to read a room.","I didn’t get a say in where I lived.","I’m resourceful when plans fall apart."];
+const CAPS=[
+["Strengths","What I’m good at","Funny,Loyal,Creative,Determined,Good listener,Curious,Calm under pressure,Leader"],
+["Values","What matters most to me","Honesty,Respect,Freedom,Kindness,Growth,Faith,Fairness,Family I choose"],
+["Skills","What I know how to do","Cooking,Drawing,Fixing things,Public speaking,Organizing,Tech,Caring for others,Sports"],
+["People","Who is in my corner","Someone who believes in me,A friend I trust,A mentor,A teacher,A coach,A sibling,A caseworker,A community group"],
+["Lessons","What hard times taught me","Adapting fast,Reading people,Standing up for myself,Starting over,Staying hopeful,Knowing what I need,Stretching a dollar,Being independent"],
+["Next","Where I’m headed","A stable home,A career,Finishing school,My own business,Financial stability,Helping other youth,Healthy relationships,Travel"]];
+const S={word:"",pick:{},own:[],rw:{},sort:{},map:CAPS.map(()=>[]),cap:0,fin:null};
+const TITLES=["Welcome","What I picked up","Rewrite it","Happened to me or is me","My Capital Identity Map","My page"];
+let step=0;
+const guide=()=>"";
+const allB=()=>B.map(b=>({id:b[0],g:b[1],t:b[2],r:b[3]})).concat(S.own.map((t,i)=>({id:"o"+i,g:"Mine",t,r:""})));
+
+const steps=[
+()=>`<h1>Who am I beyond what has happened to me?</h1>
+<p>Week 1: Reprogramming my mindset. Today you’ll look at beliefs you picked up, decide which ones you want to keep, and map the strengths that belong to you.</p>
+<div class="note"><b>You’re in charge here.</b> You choose what to share. You can skip anything. Nothing you type is saved or sent anywhere. Close this page and it’s gone, so copy or print your page at the end if you want to keep it.</div>
+<h3>Quick check-in: how am I walking in today?</h3>
+<div class="chips">${["Tired","Hopeful","Guarded","Curious","Okay","Nervous"].map(w=>`<button class="chip" aria-pressed="${S.word==w}" data-w="${w}">${w}</button>`).join("")}</div>
+<p class="mute" id="wmsg">${S.word?"Thanks. Any of those is a fine place to start.":"Optional. Pick one, or skip ahead."}</p>`,
+()=>{const g=[...new Set(allB().map(b=>b.g))];return `<h2>Beliefs I picked up</h2>
+<p>Everyone absorbs beliefs about money, success, and self-worth from the people and places around them. Tap any that sound familiar, something you’ve heard or felt. These are beliefs, not facts.</p>
+${g.map(n=>`<h3>${n}</h3><div class="chips">${allB().filter(b=>b.g==n).map(b=>`<button class="chip belief" aria-pressed="${!!S.pick[b.id]}" data-b="${b.id}">${esc(b.t)}</button>`).join("")}</div>`).join("")}
+<h3>Add one of my own</h3><div class="row"><input type="text" id="own" aria-label="Add your own belief" placeholder="Something I’ve told myself…"><button class="btn" id="addown">Add</button></div>`},
+()=>{const p=allB().filter(b=>S.pick[b.id]);return `<h2>Rewrite it</h2>
+<p>A belief you can see is a belief you can change. For each one, write a version you’d rather build your life on. It should feel true enough to work toward, not perfect.</p>
+${p.length?p.map(b=>`<div class="card"><div class="mute">I used to believe</div><p><b>${esc(b.t)}</b></p>
+<label class="mute" for="r-${b.id}">I’m choosing to believe</label>
+<textarea id="r-${b.id}" data-r="${b.id}">${esc(S.rw[b.id]||"")}</textarea>
+${b.r?`<div class="tri"><button data-st="${b.id}">Show me a starter</button></div>`:""}</div>`).join(""):`<div class="note">You didn’t pick any beliefs, and that’s okay. Go back to add some, or move on. You’ll write your three empowering beliefs on the last page.</div>`}`},
+()=>`<h2>Happened to me, or is me?</h2>
+<p>Some things happened to you. Some things are simply you. And some are protections you learned that you can keep or change. Sort each card however feels right. There are no wrong answers.</p>
+${SORT.map((t,i)=>`<div class="card"><b>${t}</b><div class="tri">${[["h","Happened to me"],["m","Is me"],["p","A protection I learned"]].map(o=>`<button data-s="${i}" data-v="${o[0]}" aria-pressed="${S.sort[i]==o[0]}">${o[1]}</button>`).join("")}</div></div>`).join("")}
+<div class="note"><b>Try this out loud:</b> pick one card you marked “Happened to me” and say, “This happened to me. It is not who I am.”</div>`,
+()=>`<h2>My Capital Identity Map</h2>
+<p>Capital is anything that gives you power to build your life. Money is only one kind. Tap a circle, then tap words that are true for you. Add your own too. Circles turn gold as they fill.</p>
+<div id="mapbox"></div>`,
+()=>{if(!S.fin){const r=allB().filter(b=>S.rw[b.id]&&S.rw[b.id].trim()).map(b=>S.rw[b.id].trim());S.fin=[r[0]||"",r[1]||"",r[2]||""]}
+return `<h2>My page</h2><p>This is your take-home. Edit anything, then copy or print it.</p>
+<div class="card"><h3 style="margin-top:0">Three beliefs I’m choosing</h3>
+${[0,1,2].map(i=>`<input type="text" style="margin:5px 0" data-f="${i}" aria-label="Empowering belief ${i+1}" placeholder="Belief ${i+1}" value="${esc(S.fin[i])}">`).join("")}</div>
+<div class="card" id="inv"></div>
+<div class="row noprint" style="flex-wrap:wrap"><button class="btn gold" id="copy">Copy my page</button><button class="btn alt" id="print">Print</button></div>
+<p class="mute" id="cmsg" role="status"></p><textarea id="fallback" class="noprint" style="display:none" aria-label="Select and copy your page"></textarea>`}
+];
+
+function mapHTML(){
+ const pos=i=>{const a=(i*60-90)*Math.PI/180;return[180+Math.cos(a)*122,180+Math.sin(a)*122]};
+ let svg=`<svg viewBox="0 0 360 360" role="group" aria-label="Capital map"><circle cx="180" cy="180" r="48" fill="var(--teal)"/><text x="180" y="187" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="var(--teal-ink)">Me</text>`;
+ CAPS.forEach((c,i)=>{const[x,y]=pos(i);svg+=`<line x1="180" y1="180" x2="${x}" y2="${y}" stroke="var(--line)" stroke-width="3"/>`});
+ CAPS.forEach((c,i)=>{const[x,y]=pos(i),n=S.map[i].length;svg+=`<g class="node ${n?"has":""} ${S.cap==i?"sel":""}" data-n="${i}" tabindex="0" role="button" aria-label="${c[0]}, ${n} chosen"><circle cx="${x}" cy="${y}" r="42"/><text x="${x}" y="${y-2}">${c[0]}</text><text x="${x}" y="${y+14}" style="font-weight:400">${n} chosen</text></g>`});
+ svg+="</svg>";
+ const c=CAPS[S.cap],opts=[...new Set(c[2].split(",").concat(S.map[S.cap]))];
+ return svg+`<div class="card"><h3 style="margin-top:0">${c[0]}: ${c[1]}</h3><div class="chips">${opts.map(o=>`<button class="chip" aria-pressed="${S.map[S.cap].includes(o)}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>
+<div class="row"><input type="text" id="mine" aria-label="Add your own word" placeholder="Add your own…"><button class="btn" id="addm">Add</button></div></div>`}
+
+function inventory(){return CAPS.map((c,i)=>S.map[i].length?`<div><b>${c[0]}</b> <span class="mute">${c[1]}</span><br>${S.map[i].map(w=>`<span class="tag">${esc(w)}</span>`).join("")}</div>`:"").join("")||`<p class="mute">Your map is empty so far. Go back and tap a few words.</p>`}
+
+function bind(){
+ const on=(s,f)=>document.querySelectorAll(s).forEach(f);
+ if(step==0)on("[data-w]",b=>b.onclick=()=>{S.word=S.word==b.dataset.w?"":b.dataset.w;render()});
+ if(step==1){on("[data-b]",b=>b.onclick=()=>{const i=b.dataset.b;S.pick[i]=!S.pick[i];b.setAttribute("aria-pressed",!!S.pick[i])});
+  const add=()=>{const v=$("#own").value.trim();if(v){S.own.push(v);S.pick["o"+(S.own.length-1)]=true;S.fin=null;render()}};$("#addown").onclick=add;$("#own").onkeydown=e=>{if(e.key=="Enter")add()}}
+ if(step==2){on("[data-r]",t=>t.oninput=()=>{S.rw[t.dataset.r]=t.value;S.fin=null});
+  on("[data-st]",b=>b.onclick=()=>{const x=allB().find(q=>q.id==b.dataset.st);S.rw[x.id]=x.r;S.fin=null;render()})}
+ if(step==3)on("[data-s]",b=>b.onclick=()=>{S.sort[b.dataset.s]=b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b))});
+ if(step==4)drawMap();
+ if(step==5){$("#inv").innerHTML="<h3 style=\"margin-top:0\">My strengths inventory</h3>"+inventory();
+  on("[data-f]",t=>t.oninput=()=>{S.fin[t.dataset.f]=t.value});
+  $("#print").onclick=()=>{try{window.print()}catch(e){$("#cmsg").textContent="Printing isn’t available here. Use Copy my page instead."}};
+  $("#copy").onclick=copyPage}
+}
+function drawMap(){
+ const box=$("#mapbox");box.innerHTML=mapHTML();
+ box.querySelectorAll("[data-n]").forEach(n=>{const f=()=>{S.cap=+n.dataset.n;drawMap()};n.onclick=f;n.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();f()}}});
+ box.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const a=S.map[S.cap],o=b.dataset.o,i=a.indexOf(o);i<0?a.push(o):a.splice(i,1);drawMap()});
+ const add=()=>{const v=$("#mine").value.trim();if(v){if(!S.map[S.cap].includes(v))S.map[S.cap].push(v);drawMap()}};
+ $("#addm").onclick=add;$("#mine").onkeydown=e=>{if(e.key=="Enter")add()};
+}
+function pageText(){
+ let t="MY CAPITAL IDENTITY MAP\nWeek 1: Reprogramming my mindset\n\nThree beliefs I’m choosing:\n"+S.fin.filter(x=>x.trim()).map((x,i)=>(i+1)+". "+x).join("\n")+"\n\nMy strengths inventory:\n";
+ CAPS.forEach((c,i)=>{if(S.map[i].length)t+=c[0]+" ("+c[1]+"): "+S.map[i].join(", ")+"\n"});return t}
+function copyPage(){
+ const t=pageText(),m=$("#cmsg"),fb=$("#fallback");
+ const manual=()=>{fb.style.display="block";fb.value=t;fb.select();m.textContent="Copying was blocked, so your page is below. Select it and copy."};
+ try{navigator.clipboard.writeText(t).then(()=>m.textContent="Copied. Paste it into a note or email to yourself.",manual)}catch(e){manual()}
+}
+function render(){
+ $("#app").innerHTML=steps[step]()+(S.fac?guide():"");bind();
+ $("#fac").setAttribute("aria-pressed",!!S.fac);$("#fac").textContent=S.fac?"Hide facilitator view":"Facilitator view";
+ $("#bar").innerHTML=steps.map((_,i)=>`<i class="${i<=step?"on":""}"></i>`).join("");
+ $("#lbl").textContent="Step "+(step+1)+" of "+steps.length+": "+TITLES[step];
+ $("#back").style.visibility=step?"visible":"hidden";
+ $("#next").style.visibility=step<steps.length-1?"visible":"hidden";
+ $("#next").textContent=step==0?"Let’s begin":step==4?"See my page":"Next";
+}
+$("#fac").onclick=()=>{S.fac=!S.fac;render()};
+$("#back").onclick=()=>{step--;render();window.scrollTo(0,0)};
+$("#next").onclick=()=>{step++;render();window.scrollTo(0,0)};
+render();
+</script>
+</body>
+</html>
